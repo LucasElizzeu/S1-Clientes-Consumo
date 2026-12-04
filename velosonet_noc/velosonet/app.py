@@ -79,6 +79,6 @@ class App:
         sch = AsyncIOScheduler(timezone=self.tz)
         sch.add_job(self.routine_a, "interval", minutes=self.s["keepalive_interval_min"], id="A",
                     max_instances=1, coalesce=True, misfire_grace_time=120)
-        sch.add_job(self.routine_b, "cron", hour="9-19", minute=0, second=0, id="B",
+        sch.add_job(self.routine_b, "cron", hour="20-23,00-07", minute=0, second=0, id="B",
                     max_instances=1, coalesce=True, misfire_grace_time=600)
         return sch
