@@ -57,7 +57,7 @@ class App:
         await asyncio.gather(*(one(s) for s in self.sessions.values()))
 
     # ---- Rotina B ----
-    async def routine_b(self, simulation=False):
+    async def routine_b(self):
         if self.run_lock.locked():
             log.warning("Rotina B ainda em execução; ciclo ignorado"); return
         async with self.run_lock:

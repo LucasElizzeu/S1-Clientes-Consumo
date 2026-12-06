@@ -54,15 +54,11 @@ Pontos que atravessam vários arquivos:
 - `config/settings.yaml`: timeouts, comandos MML e specs de parser, flags (`grafana_enabled`, `links_monitor_enabled`, `mml_disabled_bbus`, `manual_login_bbus` — este abre o Chromium com interface).
 - `config/bbus.yaml`: âncoras YAML `defaults`/`grafana_defaults` mescladas em cada BBU (`load_settings` faz o merge do `grafana`).
 - `.env` (não versionado): `BBU_USER`, `BBU_PASS`, `GRAFANA_URL`, `GRAFANA_TOKEN` ou `GRAFANA_USER`/`GRAFANA_PASS`, `GRAFANA_ORG_ID`. O `RedactFilter` mascara nos logs valores de variáveis cujo nome contém PASS/TOKEN/SECRET.
-- Saídas em `data/` (raw, reports, samples, `history.sqlite`) e `logs/` — ignoradas pelo git.
+- Saídas em `data/` (raw, reports, samples, `history.sqlite`) e `logs/` — ignoradas pelo `.gitignore` da raiz (o único do repositório).
+- O relatório não é enviado a lugar nenhum (o Telegram foi removido); o horário da Rotina B é fixo em `app.schedule()`, não configurável.
 
 ## Convenções
 
 - Código, logs, mensagens e comentários em português.
 - Não presumir campos, seletores ou valores: o que não foi validado contra resposta real fica `null`/`unconfigured` e deve falhar explicitamente, não estimar.
 - Os testes de parser usam respostas MML **sintéticas**; `simulate` e os testes não acessam rede.
-
-## Resquícios conhecidos
-
-- O envio por Telegram foi removido; o relatório é só salvo localmente. `telegram_enabled` (settings) e a tabela `deliveries` do SQLite não são mais usados.
-- `report_minute` em `settings.yaml` não é lido; o horário da Rotina B está fixo em `app.schedule()`.

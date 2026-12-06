@@ -8,8 +8,6 @@ CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, slot TEXT UNIQUE NOT NUL
   finished_at TEXT, png_path TEXT, simulation INTEGER DEFAULT 0, caption TEXT);
 CREATE TABLE IF NOT EXISTS measurements(run_id INTEGER, bbu_id INTEGER, site TEXT, users_4g INTEGER,
   users_5g INTEGER, traffic_mbps REAL, traffic_metric TEXT, state TEXT, errors TEXT, collected_at TEXT);
-CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY, run_id INTEGER, destination TEXT,
-  attempt INTEGER, ok INTEGER, detail TEXT, ts TEXT);
 CREATE TABLE IF NOT EXISTS events(ts TEXT, bbu_id INTEGER, kind TEXT, detail TEXT);
 """
 
@@ -50,9 +48,6 @@ class Database:
 
     def finish_run(self, run_id, png_path, caption):
         self._x("UPDATE runs SET finished_at=?, png_path=?, caption=? WHERE id=?", (_now(), str(png_path), caption, run_id))
-
-
-
 
     def event(self, bbu_id, kind, detail=""):
         self._x("INSERT INTO events VALUES(?,?,?,?)", (_now(), bbu_id, kind, detail[:300]))

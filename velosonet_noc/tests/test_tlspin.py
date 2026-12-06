@@ -1,5 +1,4 @@
-import datetime, shutil, subprocess, base64, ssl, threading, socket, tempfile, pathlib
-import pytest
+import datetime, shutil, subprocess, ssl, threading, socket, tempfile, pathlib
 from cryptography import x509
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes, serialization

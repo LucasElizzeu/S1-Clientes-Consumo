@@ -2,7 +2,6 @@
 from __future__ import annotations
 import asyncio, logging
 from datetime import datetime
-from pathlib import Path
 from .config import ROOT
 from .errors import *
 from .mml_parser import parse_mml, validate, extract_users

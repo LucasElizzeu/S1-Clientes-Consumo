@@ -1,7 +1,5 @@
 import argparse, asyncio, logging, sys
-from pathlib import Path
 from .config import load_settings, setup_logging, ROOT
-from .errors import SelectorsNotConfigured
 
 def main():
     ap = argparse.ArgumentParser(prog="velosonet")

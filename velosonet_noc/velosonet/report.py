@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-NAVY, BG, GRID, TXT, MUTED = (20, 20, 20), (0, 0, 0), (55, 55, 55), (240, 240, 240), (160, 160, 160)
+TXT, MUTED = (240, 240, 240), (160, 160, 160)
 LEVEL = {"green": ((53, 201, 124), "Normal"), "yellow": ((247, 186, 65), "Alerta"), "red": ((255, 101, 111), "Falha")}
 FONTS = ["DejaVuSans{b}.ttf", "C:/Windows/Fonts/segoeui{w}.ttf", "C:/Windows/Fonts/arial{w}.ttf",
          "/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-{R}.ttf",
