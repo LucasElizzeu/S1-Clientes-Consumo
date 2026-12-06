@@ -13,6 +13,7 @@ from .db import Database
 from .grafana import GrafanaClient
 from .report import render_report, build_summary, caption
 from .link_monitor import capture_link_reports
+from .cleanup import purge_old_files
 
 log = logging.getLogger(__name__)
 
@@ -75,10 +76,17 @@ class App:
             log.info("Relatorio local salvo em %s", png)
             await capture_link_reports(self.browser, self.s, now)
 
+    # ---- Rotina C ----
+    async def routine_c(self):
+        purge_old_files(self.s.get("cleanup_max_age_min", 5))
+
     def schedule(self) -> AsyncIOScheduler:
         sch = AsyncIOScheduler(timezone=self.tz)
         sch.add_job(self.routine_a, "interval", minutes=self.s["keepalive_interval_min"], id="A",
                     max_instances=1, coalesce=True, misfire_grace_time=120)
         sch.add_job(self.routine_b, "cron", hour="20-23,00-07", minute=0, second=0, id="B",
                     max_instances=1, coalesce=True, misfire_grace_time=600)
+        if self.s.get("cleanup_enabled", True):
+            sch.add_job(self.routine_c, "interval", minutes=self.s.get("cleanup_interval_min", 5), id="C",
+                        max_instances=1, coalesce=True)
         return sch

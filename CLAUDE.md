@@ -38,6 +38,7 @@ Fluxo: `__main__.py` (CLI argparse) → `app.App` cria um único Chromium Playwr
 
 - **Rotina A** (`routine_a`, a cada `keepalive_interval_min`): keep-alive das sessões web das BBUs, que expiram após ~10 min ociosas.
 - **Rotina B** (`routine_b`, cron em `app.schedule()`: **somente 20h–07h**, no minuto 0): `db.claim_slot` reserva o slot horário (`YYYY-MM-DDTHH`) no SQLite → `collector.collect_bbu` para as 6 BBUs em paralelo → `db.save_rows` → `report.render_report` (PNG em `data/reports/`) → `link_monitor.capture_link_reports` (screenshots dos painéis de links Tefé/Tabatinga).
+- **Rotina C** (`routine_c`, a cada `cleanup_interval_min`): `cleanup.purge_old_files` apaga os `*.png` de `data/reports/` e os `*.txt` de `data/raw/` com mais de `cleanup_max_age_min` (padrão 5 min). Só roda no `run`; `once` e `simulate` não limpam. `data/samples/`, `data/simulation/` e o SQLite nunca são tocados.
 
 Pontos que atravessam vários arquivos:
 

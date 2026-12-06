@@ -12,7 +12,9 @@ velosonet/
   link_monitor.py    screenshots dos painéis de links (Tefé e Tabatinga) após cada relatório
   db.py              SQLite: runs (slot horário único), measurements, events
   app.py             APScheduler: Rotina A (keep-alive, a cada keepalive_interval_min) e
-                     Rotina B (horário cheio das 20h às 07h, America/Manaus)
+                     Rotina B (horário cheio das 20h às 07h, America/Manaus) e
+                     Rotina C (limpeza a cada cleanup_interval_min)
+  cleanup.py         apaga PNGs de data/reports/ e .txt de data/raw/ com mais de cleanup_max_age_min
   tlspin.py          leitura do certificado da BBU e cálculo do SPKI pin
   simulate.py        modo simulação (PNG marcado "DADOS FICTÍCIOS")
 config/ settings.yaml  bbus.yaml     tests/     deploy/
@@ -52,7 +54,7 @@ Linux: `deploy/velosonet.service` (systemd: `systemctl enable --now velosonet`).
 - 4G: soma de `S1 Interface User Number` (DSP S1INTERFACE). 5G: soma de `Total RRC Number` da tabela por célula do DSP NRCELLUENUMBER (a 2ª tabela, por operadora, é ignorada para não dobrar). Confirme se esse é o campo que você considera 'usuário 5G'.
 - Se o Grafana só oferecer gráficos sem consulta via API, a captura visual com Playwright não foi implementada (evita estimar valores por imagem).
 - Validado aqui: parsers (com respostas sintéticas), banco, gerador de PNG e modo simulação. Não validado: Playwright contra BBU real e Grafana (sem rede/equipamentos neste ambiente).
-- O relatório não é enviado para lugar nenhum: o PNG fica em `data/reports/` (o envio por Telegram foi removido).
+- O relatório não é enviado para lugar nenhum: o PNG fica em `data/reports/` (o envio por Telegram foi removido) e, com o serviço rodando, a Rotina C o apaga após `cleanup_max_age_min` (padrão 5 min), junto com os prints de links e as respostas brutas de `data/raw/`. Para guardar os arquivos, use `cleanup_enabled: false`.
 
 ## Certificado autoassinado das BBUs (erro net::ERR_CERT_AUTHORITY_INVALID)
 As BBUs redirecionam para https com certificado próprio. Sem desligar a verificação TLS:

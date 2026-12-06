@@ -8,6 +8,9 @@ login_max_retries: 3
 login_cooldown_min: 10          # pausa após esgotar tentativas (evita bloqueio de conta)
 alert_min_traffic_mbps: null    # null = tráfego baixo NÃO gera alerta
 save_raw_responses: true
+cleanup_enabled: true          # Rotina C: apaga PNGs de data/reports/ e .txt de data/raw/
+cleanup_interval_min: 5        # de quanto em quanto tempo a limpeza roda
+cleanup_max_age_min: 5         # idade mínima do arquivo para ser apagado
 grafana_enabled: true
 
 manual_login_bbus: []
