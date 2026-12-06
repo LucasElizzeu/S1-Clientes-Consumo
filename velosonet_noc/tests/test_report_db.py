@@ -10,4 +10,6 @@ def test_slot_dedup(tmp_path):
     db = Database(tmp_path / "t.sqlite")
     rid = db.claim_slot("2026-01-01T08"); assert rid
     assert db.claim_slot("2026-01-01T08") is None
-    db.add_delivery(rid, "telegram", 1, True); assert db.delivered(rid, "telegram")
+    db.finish_run(rid, "r.png", "legenda")
+    assert db.claim_slot("2026-01-01T08") is None      # slot concluído nunca é reprocessado
+    assert db.claim_slot("2026-01-01T09") != rid

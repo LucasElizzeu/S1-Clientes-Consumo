@@ -7,12 +7,13 @@ from PIL import Image, ImageDraw, ImageFont
 NAVY, BG, GRID, TXT, MUTED = (20, 20, 20), (0, 0, 0), (55, 55, 55), (240, 240, 240), (160, 160, 160)
 LEVEL = {"green": ((53, 201, 124), "Normal"), "yellow": ((247, 186, 65), "Alerta"), "red": ((255, 101, 111), "Falha")}
 FONTS = ["DejaVuSans{b}.ttf", "C:/Windows/Fonts/segoeui{w}.ttf", "C:/Windows/Fonts/arial{w}.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-{R}.ttf"]
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-{R}.ttf",
+         "/System/Library/Fonts/Supplemental/Arial{A}.ttf"]   # macOS (sem ela o Pillow usa fonte sem acentos)
 
 def font(size, bold=False):
     for f in FONTS:
         try:
-            return ImageFont.truetype(f.format(b="-Bold" if bold else "", w="b" if bold else "", R="Bold" if bold else "Regular"), size)
+            return ImageFont.truetype(f.format(b="-Bold" if bold else "", w="b" if bold else "", R="Bold" if bold else "Regular", A=" Bold" if bold else ""), size)
         except OSError:
             continue
     return ImageFont.load_default(size)

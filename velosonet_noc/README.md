@@ -8,10 +8,12 @@ velosonet/
   mml_parser.py      parse + validação (RETCODE, contagem, END) + extração configurável (sem dupla contagem)
   collector.py       coleta MML + Grafana por BBU; falha isolada por equipamento
   grafana.py         API oficial (/api/dashboards/uid + /api/ds/query), último valor real, checagem de frescor
-  report.py          PNG estilo NOC + resumo operacional
-  telegram_sender.py envio com retry/backoff e anti-duplicidade
-  db.py              SQLite: runs (slot horário único), measurements, deliveries, events
-  app.py             APScheduler: Rotina A (10 min) e Rotina B (horário cheio, America/Manaus)
+  report.py          PNG estilo NOC + resumo operacional (salvo localmente em data/reports/)
+  link_monitor.py    screenshots dos painéis de links (Tefé e Tabatinga) após cada relatório
+  db.py              SQLite: runs (slot horário único), measurements, events
+  app.py             APScheduler: Rotina A (keep-alive, a cada keepalive_interval_min) e
+                     Rotina B (horário cheio das 20h às 07h, America/Manaus)
+  tlspin.py          leitura do certificado da BBU e cálculo do SPKI pin
   simulate.py        modo simulação (PNG marcado "DADOS FICTÍCIOS")
 config/ settings.yaml  bbus.yaml     tests/     deploy/
 ```
@@ -20,9 +22,9 @@ config/ settings.yaml  bbus.yaml     tests/     deploy/
 ```
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt && playwright install chromium
-cp .env.example .env    # preencha credenciais
+# crie .env com: BBU_USER, BBU_PASS, GRAFANA_URL, GRAFANA_TOKEN (ou GRAFANA_USER/GRAFANA_PASS), GRAFANA_ORG_ID
 python -m velosonet simulate        # valida o PNG sem acessar nada
-python -m pytest                    # testes dos parsers
+python -m pytest                    # parsers, Grafana, TLS pin, banco e PNG
 python -m velosonet check-config    # lista o que falta configurar
 ```
 
@@ -39,7 +41,7 @@ python -m velosonet check-config    # lista o que falta configurar
 - Somente `DSP`/`LST` (bloqueio por regex; `MOD/ADD/RST/...` e múltiplos comandos são rejeitados).
 - 5G = **N/A** nas BBUs 2/5/6; falha de consulta **nunca** vira 0 (FALHA / INDISP. / 0 são distintos).
 - Keep-alive só quando ocioso, nunca simultâneo à coleta (lock), com pausa após falhas de login (evita bloqueio de conta).
-- Sem execução duplicada: slot horário único no SQLite + lock + `max_instances=1`; reinício retoma slots interrompidos; entregas pendentes são reenviadas.
+- Sem execução duplicada: slot horário único no SQLite + lock + `max_instances=1`; reinício retoma slots interrompidos (há mais de 15 min sem concluir).
 - TLS sempre verificado por padrão (`verify_tls: true`).
 - Segredos só em `.env`; filtro de log mascara qualquer valor de variável *PASS/*TOKEN.
 
@@ -49,7 +51,8 @@ Linux: `deploy/velosonet.service` (systemd: `systemctl enable --now velosonet`).
 ## Limitações conhecidas
 - 4G: soma de `S1 Interface User Number` (DSP S1INTERFACE). 5G: soma de `Total RRC Number` da tabela por célula do DSP NRCELLUENUMBER (a 2ª tabela, por operadora, é ignorada para não dobrar). Confirme se esse é o campo que você considera 'usuário 5G'.
 - Se o Grafana só oferecer gráficos sem consulta via API, a captura visual com Playwright não foi implementada (evita estimar valores por imagem).
-- Validado aqui: parsers (com respostas sintéticas), banco, gerador de PNG e modo simulação. Não validado: Playwright contra BBU real, Grafana e Telegram (sem rede/equipamentos neste ambiente).
+- Validado aqui: parsers (com respostas sintéticas), banco, gerador de PNG e modo simulação. Não validado: Playwright contra BBU real e Grafana (sem rede/equipamentos neste ambiente).
+- O relatório não é enviado para lugar nenhum: o PNG fica em `data/reports/` (o envio por Telegram foi removido).
 
 ## Certificado autoassinado das BBUs (erro net::ERR_CERT_AUTHORITY_INVALID)
 As BBUs redirecionam para https com certificado próprio. Sem desligar a verificação TLS:
